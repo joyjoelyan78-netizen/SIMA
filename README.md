@@ -105,3 +105,5 @@ Beberapa tes absensi otomatis *skipped* bila hari pengujian tidak memiliki jadwa
 - Penyederhanaan: Guru BK/Admin memegang persetujuan SPK konseling; tidak ada pemisahan peran penyetuju bertingkat. Tidak ada fitur reset kata sandi lewat email.
 - Konseling oleh Admin: admin dapat melihat/ubah, tetapi pembuatan catatan baru mensyaratkan akun Guru BK.
 - Penghapusan master data memakai soft delete dan ditolak bila masih dipakai tabel lain.
+
+
