@@ -8,7 +8,18 @@
             <dl class="row mb-0 small">
                 <dt class="col-4">Kelas</dt><dd class="col-8">{{ $schedule->schoolClass->name }}</dd>
                 <dt class="col-4">Mapel</dt><dd class="col-8">{{ $schedule->subject->name }}</dd>
-                <dt class="col-4">Jam</dt><dd class="col-8">{{ substr($schedule->start_time,0,5) }}–{{ substr($schedule->end_time,0,5) }} (toleransi {{ $settings->late_tolerance_min }} menit)</dd>
+                <dt class="col-4">Jam</dt>
+                <dd class="col-8">
+                    {{ substr($schedule->start_time,0,5) }}–{{ substr($schedule->end_time,0,5) }}
+                </dd>
+
+                <dt class="col-4">Toleransi</dt>
+                <dd class="col-8">{{ $settings->late_tolerance_min }} menit</dd>
+
+                <dt class="col-4">Batas Absen</dt>
+                <dd class="col-8">
+                    <strong>{{ $attendanceDeadline->copy()->subMinute()->format('H:i') }}</strong>
+                </dd>
                 <dt class="col-4">Radius</dt><dd class="col-8">{{ $settings->attendance_radius_m }} m dari sekolah</dd>
             </dl>
             <hr>

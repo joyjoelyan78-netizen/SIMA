@@ -26,6 +26,7 @@
     }
     if ($r === 'admin') {
         $menu[] = ['t' => 'Absensi'];
+        $menu[] = ['Monitoring Absensi Guru', 'absensi-guru.monitoring', 'bi-person-exclamation', 'absensi-guru.monitoring'];
         $menu[] = ['Absensi Guru', 'absensi-guru.riwayat', 'bi-geo-alt', 'absensi-guru.riwayat'];
         $menu[] = ['Pengajuan Izin Guru', 'izin.index', 'bi-envelope-paper', 'izin.*'];
         $menu[] = ['Riwayat Absensi Siswa', 'absensi-siswa.riwayat', 'bi-clipboard-check', 'absensi-siswa.riwayat'];

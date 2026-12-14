@@ -11,6 +11,44 @@
     @include('partials.stat-card', ['icon' => 'bi-geo-alt', 'label' => 'Kehadiran Guru Hari Ini', 'value' => $teacherPct !== null ? $teacherPct.'%' : '-', 'sub' => (int) $teacherToday->present.' dari '.(int) $teacherToday->total.' sesi', 'tone' => 'green', 'cols' => 'col-6 col-xl-4'])
     @include('partials.stat-card', ['icon' => 'bi-clipboard-check', 'label' => 'Kehadiran Siswa Hari Ini', 'value' => $studentPct !== null ? $studentPct.'%' : '-', 'sub' => (int) $studentToday->present.' dari '.(int) $studentToday->total.' catatan', 'tone' => 'cyan', 'cols' => 'col-6 col-xl-4'])
 </div>
+@if($pendingTeacherAttendance > 0)
+    <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="fs-2">
+                <i class="bi bi-bell-fill"></i>
+            </div>
+
+            <div>
+                <div class="fw-bold">
+                    Perlu Konfirmasi Absensi Guru
+                </div>
+
+                <div class="small">
+                    Ada {{ $pendingTeacherAttendance }}
+                    jadwal guru yang belum melakukan absensi
+                    dan sudah melewati batas waktu.
+                </div>
+            </div>
+        </div>
+
+        <a href="{{ route('absensi-guru.monitoring') }}"
+           class="btn btn-warning">
+            <i class="bi bi-eye me-1"></i>
+            Lihat Monitoring
+        </a>
+    </div>
+@else
+    <div class="alert alert-success d-flex align-items-center gap-3 mb-3">
+        <i class="bi bi-check-circle-fill fs-4"></i>
+
+        <div>
+            <div class="fw-bold">Absensi Guru Terkendali</div>
+            <div class="small">
+                Tidak ada jadwal yang perlu dikonfirmasi saat ini.
+            </div>
+        </div>
+    </div>
+@endif
 <div class="row g-3 mb-3">
     <div class="col-lg-7"><div class="card h-100"><div class="card-header">Grafik Kehadiran 7 Hari Terakhir (%)</div><div class="card-body"><div class="chart-box"><canvas id="attChart"></canvas></div></div></div></div>
     <div class="col-lg-5"><div class="card h-100"><div class="card-header">Rata-rata Nilai per Kelas</div><div class="card-body"><div class="chart-box"><canvas id="gradeChart"></canvas></div></div></div></div>

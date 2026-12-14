@@ -45,11 +45,63 @@ class DashboardController extends Controller
         return $total ? round($part / $total * 100, 1) : null;
     }
 
+    private function attendanceNow(): Carbon
+    {
+        $testNow = env('SIMA_ATTENDANCE_TEST_NOW');
+
+        if (!empty($testNow)) {
+            return Carbon::parse($testNow);
+        }
+
+        return Carbon::now();
+    }
+
     private function admin(): View
     {
-        $today = Carbon::today();
+        $now = $this->attendanceNow();
+        $today = $now->copy()->startOfDay();
+
         $sem = Semester::where('is_active', true)->first();
         $ay = AcademicYear::active();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Monitoring absensi guru
+        |--------------------------------------------------------------------------
+        | Guru baru masuk daftar konfirmasi setelah melewati batas absensi.
+        | Contoh:
+        | Jam mengajar 07:00
+        | Batas absensi 07:31:00
+        |
+        | Jika belum ada absensi sampai batas tersebut,
+        | jadwal akan dihitung sebagai perlu konfirmasi admin.
+        */
+
+        $pendingTeacherAttendance = 0;
+
+        if ($sem) {
+            $pendingSchedules = TeachingSchedule::query()
+                ->where('semester_id', $sem->id)
+                ->where('day_of_week', $today->dayOfWeekIso)
+                ->whereNotNull('teacher_id')
+                ->whereDoesntHave('teacherAttendances', function ($query) use ($today) {
+                    $query->whereDate('date', $today->toDateString());
+                })
+                ->get(['id', 'start_time']);
+
+            $pendingTeacherAttendance = $pendingSchedules
+                ->filter(function ($schedule) use ($today, $now) {
+                    $teachingStart = $today->copy()->setTimeFromTimeString(
+                        (string) $schedule->start_time
+                    );
+
+                    // Batas akhir: 31 menit setelah jam mulai.
+                    $deadline = $teachingStart->copy()->addMinutes(31);
+
+                    return $now->greaterThanOrEqualTo($deadline);
+                })
+                ->count();
+        }
 
         $t = TeacherAttendance::whereDate('date', $today)->selectRaw("COUNT(*) as total, SUM(CASE WHEN status IN ('hadir','terlambat') THEN 1 ELSE 0 END) as present")->first();
         $s = DB::table('student_attendances')->whereDate('date', $today)->selectRaw("COUNT(*) as total, SUM(CASE WHEN status='hadir' THEN 1 ELSE 0 END) as present")->first();
@@ -72,6 +124,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'totalStudents' => Student::count(), 'totalTeachers' => Teacher::where('is_bk', false)->count(), 'totalClasses' => SchoolClass::count(),
             'teacherToday' => $t, 'studentToday' => $s, 'teacherPct' => $this->pct((int) $t->present, (int) $t->total), 'studentPct' => $this->pct((int) $s->present, (int) $s->total),
+            'pendingTeacherAttendance' => $pendingTeacherAttendance,
             'chart' => $chart, 'gradeAvg' => $gradeRows->mapWithKeys(fn ($v, $k) => [$classNames[$k] ?? $k => $v]),
             'violationCount' => StudentViolation::where('semester_id', $sem?->id)->count(), 'violationStudents' => StudentViolation::where('semester_id', $sem?->id)->distinct('student_id')->count('student_id'),
             'logs' => ActivityLog::with('user')->latest('created_at')->limit(8)->get(),

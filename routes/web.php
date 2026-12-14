@@ -50,6 +50,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('log.index');
         Route::get('/absensi-siswa/perubahan', [StudentAttendanceController::class, 'perubahan'])->name('absensi-siswa.perubahan');
         Route::post('/izin/{leave}/review', [LeaveRequestController::class, 'review'])->name('izin.review');
+        Route::get(
+            '/absensi-guru/monitoring',
+            [TeacherAttendanceController::class, 'monitoring']
+        )->name('absensi-guru.monitoring');
+
+        Route::post(
+            '/absensi-guru/monitoring/{schedule}/status',
+            [TeacherAttendanceController::class, 'updateMonitoringStatus']
+        )->name('absensi-guru.monitoring.status');
     });
 
     // --------------------------------------------------------- Guru / Wali Kelas

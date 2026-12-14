@@ -12,17 +12,25 @@
                 @php($isToday = $s->day_of_week === $todayDow)
                 @php($a = $att->get($s->id))
                 @php($c = $conf->get($s->id))
+                @php($attendanceDeadline = \Carbon\Carbon::parse($today->toDateString().' '.$s->start_time)->addMinutes(31))
+                @php($attendanceOpen = now()->lt($attendanceDeadline))
                 <tr class="{{ $isToday ? '' : 'text-muted' }}">
                     <td>{{ $s->day_name }} @if($isToday)<span class="badge bg-primary">Hari ini</span>@endif</td>
                     <td>{{ substr($s->start_time,0,5) }}–{{ substr($s->end_time,0,5) }}</td>
                     <td>{{ $s->schoolClass->name }}</td><td>{{ $s->subject->name }}</td>
-                    <td>@if($a) @include('partials.status-badge', ['s' => $a->status]) <small>{{ $a->checked_in_at->format('H:i') }}</small> @else <span class="text-muted">—</span> @endif</td>
+                    <td>@if($a) @include('partials.status-badge', ['s' => $a->status]) <small>{{ $a->checked_in_at?->format('H:i') ?? 'Manual' }}</small> @else <span class="text-muted">—</span> @endif</td>
                     <td>{{ $c?->started_at?->format('H:i') ?? '—' }}</td>
                     <td>{{ $c?->finished_at?->format('H:i') ?? '—' }}</td>
                     <td class="text-end text-nowrap">
                         @if($isToday)
                             @if(! $a)
-                                <a href="{{ route('absensi-guru.create', $s) }}" class="btn btn-sm btn-primary"><i class="bi bi-geo-alt"></i> Absen Datang</a>
+                                @if($attendanceOpen)
+                                    <a href="{{ route('absensi-guru.create', $s) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-geo-alt"></i> Absen Datang
+                                    </a>
+                                @else
+                                    <span class="badge bg-danger">Waktu Absen Berakhir</span>
+                                @endif
                             @elseif(! $c)
                                 <form class="d-inline" method="POST" action="{{ route('absensi-guru.mulai', $s) }}">@csrf<button class="btn btn-sm btn-success"><i class="bi bi-play-fill"></i> Mulai Mengajar</button></form>
                             @elseif(! $c->finished_at)

@@ -16,7 +16,7 @@
                 <li><i class="bi bi-calculator"></i><span>Rekomendasi pendukung keputusan dengan metode SAW</span></li>
             </ul>
         </div>
-        <small class="login-copy">&copy; {{ date('Y') }} SIMA</small>
+        <small class="login-copy">&copy; {{ date('Y') }} Copyright by NIC</small>
     </section>
 
     <section class="login-panel">
